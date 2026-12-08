@@ -206,6 +206,8 @@ export interface JevJudgeOptions {
   model: string;
   /** Total time budget per request, retries included. */
   timeoutMs: number;
+  /** TypeSafe API key. Default: TYPESAFE_API_KEY. */
+  apiKey?: string | undefined;
   client?: TypeSafeClient;
 }
 
@@ -214,6 +216,24 @@ function toDistribution(probabilities: Readonly<Record<string, number>>): Distri
     .map(Number)
     .sort((a, b) => a - b)
     .map(level => probabilities[String(level)] ?? 0);
+}
+
+/** A fully read response whose clones carry no body. See {@link bufferedFetch}. */
+class BufferedResponse extends Response {
+  override clone = (): Response =>
+    new Response(null, { status: this.status, statusText: this.statusText, headers: this.headers });
+}
+
+/**
+ * Bun marks a body used once a reader is taken from it, even after the lock is released. The
+ * TypeSafe SDK (0.7.0) takes one while buffering each response, so under Bun, OMP's runtime, every
+ * call fails with "Body already used". This fetch reads the body itself. Its response clones carry
+ * no body, so the SDK skips that step.
+ */
+async function bufferedFetch(input: string, init?: RequestInit): Promise<Response> {
+  const response = await fetch(input, init);
+  const { status, statusText, headers } = response;
+  return new BufferedResponse(await response.arrayBuffer(), { status, statusText, headers });
 }
 
 export class JevJudge implements Judge {
@@ -226,9 +246,11 @@ export class JevJudge implements Judge {
   /** Created on first use so a missing TYPESAFE_API_KEY surfaces as a routing failure, not a crash. */
   #typesafe(): TypeSafeClient {
     this.#client ??= new TypeSafeClient({
+      ...(this.options.apiKey === undefined ? {} : { apiKey: this.options.apiKey }),
       timeout: this.options.timeoutMs,
       retry: { maxRetries: 1 },
       logLevel: "error",
+      fetch: bufferedFetch,
     });
     return this.#client;
   }

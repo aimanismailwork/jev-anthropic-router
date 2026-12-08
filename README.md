@@ -8,11 +8,13 @@ Haiku 5.5 → Sonnet 5.5 → Opus 5.5 → Fable 5.2, and an `output_config.effor
 
 The requirements and design are in [docs/PRD.md](docs/PRD.md).
 
-There are three ways to use it:
+There are four ways to use it:
 
 - **Proxy.** A local Anthropic-compatible endpoint. Point an SDK at it and send model `jev-auto`.
 - **CLI.** `route` shows a decision, `run` routes and calls Claude, `eval` scores the router.
 - **Library.** `createRouter(...).route(request)` returns a decision you apply yourself.
+- **OMP extension.** Routes each prompt in an [oh-my-pi](https://github.com/can1357/oh-my-pi) session
+  before the model is called.
 
 ## How a request is routed
 
@@ -115,6 +117,31 @@ const router = createRouter(await loadConfig());
 const decision = await router.route(request);   // { model, tier, effort, reasons, answers, ... }
 const routed = router.apply(request, decision);  // the request with model and effort set
 ```
+
+## OMP extension
+
+[omp/jev-anthropic-router.ts](omp/jev-anthropic-router.ts) runs before every prompt in the main OMP
+session. Jev routes the prompt, and OMP switches to the chosen Claude model and thinking level before
+the model is called.
+
+```sh
+npm install
+omp plugin link /path/to/jev-anthropic-router
+```
+
+- Routing is on in every new session. `/jev` shows the state. `/jev off` and `/jev on` pause and
+  resume it for the session, and `/jev reset` clears the session's pin.
+  `omp plugin disable jev-anthropic-router` turns it off everywhere.
+- A session only moves up: a later prompt never gets a lower tier or effort.
+- Choosing a model or thinking level by hand pauses routing for that session. So does starting the
+  session on a model outside the catalog, such as GPT.
+- A model is skipped once the session's context fills more than 80% of its window.
+- If Jev fails, the current model stays, and a warning is shown once per session.
+- Jev uses the TypeSafe key OMP holds, else `TYPESAFE_API_KEY`. The router reads its config from
+  `JEV_ROUTER_CONFIG` and the variables listed under [Configuration](#configuration).
+- Each route is saved in the session as a `jev-route` entry, which OMP does not send to the model. A
+  resumed session keeps its pin.
+- Subagents keep the models OMP assigns them.
 
 ## Configuration
 

@@ -15,11 +15,12 @@ TypeSafe's Jev answers eight narrow questions about the request in one call that
 100 ms. Deterministic code turns the calibrated probabilities into a model and an effort level. It also
 enforces Anthropic API compatibility rules and keeps conversations cache-friendly.
 
-It ships in three forms:
+It ships in four forms:
 
 - an Anthropic-compatible HTTP proxy: clients change `ANTHROPIC_BASE_URL` and use the model name `jev-auto`
 - a TypeScript library
 - a CLI that routes, executes through the Claude API or a Claude Code subscription, and runs an offline routing eval
+- an OMP (oh-my-pi) extension that routes each prompt in the main session and switches OMP's model and thinking level before the model is called
 
 ## 2. Problem
 
@@ -207,6 +208,7 @@ a response with `stop_reason: "refusal"`.
 | FR-17 | `eval` command. | Reports agreement, under-routing and over-routing, a confusion matrix, a cost index against always-Opus, always-Fable and the labels, and Jev latency p50 and p95. |
 | FR-18 | `serve` command. | Starts the proxy on 127.0.0.1:8787 by default. |
 | FR-19 | Decision log. | One JSON line per decision. Prompt text is excluded unless `log.includePrompts` is set. |
+| FR-20 | OMP extension. | Each main-session prompt is routed before the model is called, and OMP's model and thinking level are switched to the decision. Subagents and revived turns are not routed. The session's tier and effort never go down. A model or thinking level chosen by hand pauses routing for the session. When Jev fails, the current model stays. |
 
 ## 9. Non-functional requirements
 

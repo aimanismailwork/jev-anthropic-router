@@ -16,9 +16,16 @@
   },
   "files": [
     "dist",
+    "src",
+    "omp",
     "data",
     "README.md"
   ],
+  "omp": {
+    "extensions": [
+      "./omp/jev-anthropic-router.ts"
+    ]
+  },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json",
