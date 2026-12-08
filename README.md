@@ -181,3 +181,7 @@ npm test
 
 The tests replace Jev with a fake judge and Anthropic with local fake servers, so they need no keys or
 network access.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

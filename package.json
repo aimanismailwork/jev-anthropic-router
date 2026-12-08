@@ -1,7 +1,6 @@
 {
   "name": "jev-anthropic-router",
   "version": "1.0.0",
-  "private": true,
   "description": "Route each Claude request to the cheapest capable Anthropic model and effort, using TypeSafe Jev judgments",
   "type": "module",
   "main": "./dist/index.js",
@@ -34,7 +33,7 @@
     "model-routing",
     "typesafe-ai"
   ],
-  "license": "UNLICENSED",
+  "license": "MIT",
   "engines": {
     "node": ">=22"
   },
