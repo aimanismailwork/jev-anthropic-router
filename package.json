@@ -1,0 +1,50 @@
+{
+  "name": "jev-anthropic-router",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Route each Claude request to the cheapest capable Anthropic model and effort, using TypeSafe Jev judgments",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "jev-anthropic": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "data",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "serve": "node dist/cli.js serve",
+    "eval": "tsx src/cli.ts eval data/routing-eval.jsonl"
+  },
+  "keywords": [
+    "anthropic",
+    "claude",
+    "jev",
+    "model-routing",
+    "typesafe-ai"
+  ],
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@typesafe-ai/sdk": "^0.7.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}
